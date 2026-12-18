@@ -1095,11 +1095,21 @@ function updateDome(dt) {
 }
 console.assert(Object.values(CHARS).every(c => c.ab.every(k => AB[k])), 'habilidades de personajes existen');
 
+// Nébula grita el nombre de cada poder con la voz en español del navegador.
+function say(text) {
+  const sp = window.speechSynthesis; if (!sp) return;
+  sp.cancel();
+  const u = new SpeechSynthesisUtterance('¡' + text + '!');
+  u.lang = 'es-ES'; u.voice = sp.getVoices().find(v => v.lang.startsWith('es')) ?? null;
+  u.pitch = 0.7; u.rate = 1.05; u.volume = 1;
+  sp.speak(u);
+}
 function useAbility(slot) {
   const k = CHARS[state.char].ab[slot];
   if (!k || abCd[slot] > 0 || mode !== 'play') return;
   if (AB[k].run() === false) { beep(150, 0.1, 'square', 0.04); return; } // no se pudo (no hay a quién, vida llena)
   abCd[slot] = AB[k].cd; blocking = false;
+  if (CHARS[state.char].fists) say(AB[k].name);
   beep(500 + slot * 200, 0.2, 'triangle', 0.07);
 }
 function updateAbilities(dt) {
