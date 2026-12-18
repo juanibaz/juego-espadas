@@ -11,6 +11,7 @@
   #hpBox { width: 220px; height: 18px; background: #0008; border: 2px solid #fff; border-radius: 4px; margin-bottom: 6px; }
   #hpFill { height: 100%; width: 100%; background: #3c3; transition: width .15s; }
   #hStealth { margin-top: 6px; font-weight: bold; }
+  #pauseHint { position: fixed; top: 12px; right: 14px; color: #fff; opacity: .75; text-shadow: 0 1px 3px #000; font-size: 15px; pointer-events: none; }
   #hAbility { margin-top: 4px; color: #8fd3ff; font-weight: bold; }
   #toast { position: fixed; top: 30%; left: 50%; transform: translateX(-50%); color: #ffd84a; font-size: 28px; font-weight: bold; text-shadow: 0 2px 6px #000; opacity: 0; transition: opacity .3s; pointer-events: none; }
   #hurt { position: fixed; inset: 0; background: #f00; opacity: 0; pointer-events: none; }
@@ -40,13 +41,14 @@
   <div id="hStealth"></div>
   <div id="hAbility"></div>
 </div>
+<div id="pauseHint">P = pausa</div>
 <div id="toast"></div>
 <div id="hurt"></div>
 
 <div id="menu" class="overlay show"><div class="panel">
   <h1>⚔️ Juego de Espadas</h1>
   <p>Entra al edificio y derrota a todos los empleados. Cada nivel es un edificio distinto.</p>
-  <p><b>W A S D</b> moverse · <b>Mouse</b> girar la cámara · <b>C</b> agacharse · <b>Q E R F</b> habilidades especiales<br><b>Clic izquierdo</b> atacar · <b>Clic derecho (mantener)</b> bloquear</p>
+  <p><b>W A S D</b> moverse · <b>Mouse</b> girar la cámara · <b>C</b> agacharse · <b>Q E R F</b> habilidades especiales · <b>P</b> pausa<br><b>Clic izquierdo</b> atacar · <b>Clic derecho (mantener)</b> bloquear</p>
   <p>Escóndete detrás de plantas, muebles y paredes. Con <b>C</b> te agachas: así te tapan también los escritorios, sillones, jardineras y cajas, y no haces ruido. Si atacas a alguien que no te vio, lo derrotas de un golpe.</p>
   <p>Con el dinero de cada nivel puedes desbloquear personajes con habilidades especiales.</p>
   <button class="big" id="btnPlay" disabled>Cargando…</button>
@@ -54,7 +56,9 @@
 
 <div id="pause" class="overlay"><div class="panel">
   <h1 id="pauseTitle">Pausa</h1>
-  <p>Haz clic para jugar</p>
+  <p>El juego está detenido. Haz clic o aprieta <b>P</b> para seguir.</p>
+  <button class="big" id="btnResume">▶ Continuar</button>
+  <p><small><b>W A S D</b> moverse · <b>C</b> agacharse · <b>Clic</b> atacar · <b>Clic derecho</b> bloquear · <b>Q E R F</b> habilidades · <b>P</b> o <b>Esc</b> pausa</small></p>
 </div></div>
 
 <div id="shop" class="overlay"><div class="panel">
@@ -1308,7 +1312,7 @@ function updateParts(dt) {
 // ---------- Flujo del juego ----------
 let mode = 'menu'; // menu | pause | play | shop | dead
 const overlays = ['menu', 'pause', 'shop', 'dead'];
-function show(id) { for (const o of overlays) $(o).classList.toggle('show', o === id); }
+function show(id) { for (const o of overlays) $(o).classList.toggle('show', o === id); $('pauseHint').style.display = id ? 'none' : ''; }
 const lock = () => document.body.requestPointerLock()?.catch?.(() => {});
 
 function hud() {
@@ -1408,6 +1412,10 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'KeyC' && mode === 'play' && !e.repeat) crouch = !crouch;
   if (AB_KEYS.includes(e.code) && !e.repeat) useAbility(AB_KEYS.indexOf(e.code));
+  if (e.code === 'KeyP' && !e.repeat) {   // pausa / seguir
+    if (mode === 'play') { mode = 'pause'; $('pauseTitle').textContent = 'Pausa'; show('pause'); blocking = false; document.exitPointerLock(); }
+    else if (mode === 'pause') lock();
+  }
 });
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('contextmenu', e => e.preventDefault());
